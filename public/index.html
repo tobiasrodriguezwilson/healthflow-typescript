@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>HealthFlow - Turnos</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .tabla-container { margin-top: 2rem; width: 100%; max-width: 600px; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        body { display: flex; flex-direction: column; align-items: center; padding: 20px; background-color: #f1f5f9; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>🏥 Agendar Turno</h2>
+        <form id="turnoForm">
+            <input type="text" id="paciente" placeholder="Nombre del Paciente" required>
+            <input type="email" id="email" placeholder="Email" required>
+            <select id="especialidad">
+                <option value="Cardiología">Cardiología</option>
+                <option value="Pediatría">Pediatría</option>
+                <option value="Traumatología">Traumatología</option>
+            </select>
+            <input type="datetime-local" id="fecha" required>
+            <button type="submit">Confirmar Turno</button>
+        </form>
+    </div>
+
+    <div class="tabla-container">
+        <h3>📅 Turnos Agendados</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Paciente</th>
+                    <th>Especialidad</th>
+                    <th>Fecha</th>
+                </tr>
+            </thead>
+            <tbody id="listaTurnos"></tbody>
+        </table>
+        <a href="login.html" class="link">Cerrar Sesión</a>
+    </div>
+
+    <script>
+        const tabla = document.getElementById('listaTurnos');
+
+        // Función para traer los turnos de la base de datos
+        async function actualizarTabla() {
+            const res = await fetch('/api/listar');
+            const turnos = await res.json();
+            tabla.innerHTML = turnos.map(t => `
+                <tr>
+                    <td><strong>${t.paciente}</strong></td>
+                    <td>${t.especialidad}</td>
+                    <td>${new Date(t.fecha).toLocaleString()}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Al enviar el formulario
+        document.getElementById('turnoForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const datos = {
+                paciente: document.getElementById('paciente').value,
+                email: document.getElementById('email').value,
+                especialidad: document.getElementById('especialidad').value,
+                fecha: document.getElementById('fecha').value
+            };
+
+            const res = await fetch('/api/agendar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(datos)
+            });
+
+            if (res.ok) {
+                alert("✅ Turno agendado");
+                e.target.reset();
+                actualizarTabla(); // Recarga la tabla sin refrescar la página
+            }
+        };
+
+        // Cargar tabla al entrar
+        actualizarTabla();
+    </script>
+</body>
+</html>

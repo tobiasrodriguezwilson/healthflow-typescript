@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Registro - HealthFlow</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <h2>Crear Cuenta</h2>
+        <form id="registroForm">
+            <input type="text" id="nombre" placeholder="Nombre completo" required>
+            <input type="email" id="email" placeholder="Correo electrónico" required>
+            <input type="password" id="pass" placeholder="Contraseña" required>
+            <button type="submit">Registrarse</button>
+        </form>
+        <a href="login.html" class="link">¿Ya tienes cuenta? Inicia sesión</a>
+        <div id="msg" style="margin-top: 10px; text-align: center;"></div>
+    </div>
+
+    <script>
+        document.getElementById('registroForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const msg = document.getElementById('msg');
+            const res = await fetch('/api/auth/registro', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    nombre: document.getElementById('nombre').value,
+                    email: document.getElementById('email').value,
+                    password: document.getElementById('pass').value
+                })
+            });
+            const data = await res.json();
+            if(res.ok) {
+                msg.style.color = "green";
+                msg.textContent = "¡Usuario creado! Redirigiendo...";
+                setTimeout(() => window.location.href = "login.html", 2000);
+            } else {
+                msg.style.color = "red";
+                msg.textContent = data.error;
+            }
+        };
+    </script>
+</body>
+</html>

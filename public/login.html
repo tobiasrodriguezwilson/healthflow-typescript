@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login - HealthFlow</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <h2>Iniciar Sesión</h2>
+        <form id="loginForm">
+            <input type="email" id="email" placeholder="Email" required>
+            <input type="password" id="pass" placeholder="Contraseña" required>
+            <button type="submit">Entrar</button>
+        </form>
+        <a href="registro.html" class="link">¿No tienes cuenta? Regístrate</a>
+    </div>
+    <script>
+        document.getElementById('loginForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const res = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    email: document.getElementById('email').value,
+                    password: document.getElementById('pass').value
+                })
+            });
+            const data = await res.json();
+            if(res.ok) {
+                alert("Bienvenido " + data.usuario);
+                window.location.href = "/index.html"; // Te manda a los turnos
+            } else {
+                alert(data.error);
+            }
+        };
+    </script>
+</body>
+</html>
